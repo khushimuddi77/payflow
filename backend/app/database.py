@@ -6,10 +6,13 @@ DATABASE_URL = (
     "postgresql+psycopg://payflow_user:payflow_dev_123@localhost:5432/payflow"
 )
 
-# Create database engine
-engine = create_engine(DATABASE_URL)
+# Database engine
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True
+)
 
-# Create database sessions
+# Database session factory
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
@@ -20,4 +23,11 @@ SessionLocal = sessionmaker(
 Base = declarative_base()
 
 
+# Dependency for FastAPI database operations
+def get_db():
+    db = SessionLocal()
 
+    try:
+        yield db
+    finally:
+        db.close()
